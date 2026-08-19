@@ -1,13 +1,21 @@
 {
-  "name": "moonlighter",
+  "name": "@rustedcompiler/moonlighter",
   "version": "1.0.0",
-  "main": "index.js",
   "type": "module",
   "bin": {
     "mnl": "bin/cli.js"
   },
-  "directories": {
-    "test": "tests"
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "format": "prettier --write .",
@@ -16,13 +24,22 @@
   "keywords": [
     "ssh",
     "github",
+    "gitlab",
     "git",
     "identity",
     "cli"
   ],
-  "author": "",
+  "author": "loarsaw",
   "license": "ISC",
-  "description": "Switch between multiple GitHub SSH identities without host aliases or extra config on clone.",
+  "description": "Switch between multiple GitHub and GitLab SSH identities without host aliases or extra config on clone.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rustedcompiler/moonlighter.git"
+  },
+  "bugs": {
+    "url": "https://github.com/rustedcompiler/moonlighter/issues"
+  },
+  "homepage": "https://github.com/rustedcompiler/moonlighter#readme",
   "dependencies": {
     "commander": "^14.0.0",
     "inquirer": "^12.9.0"

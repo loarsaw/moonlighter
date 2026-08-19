@@ -24,6 +24,15 @@ mnl remove    # delete a saved identity
 
 ## Setup
 
+Install globally from npm:
+
+```
+npm install -g @rustedcompiler/moonlighter
+mnl init
+```
+
+Or, working from a local clone:
+
 ```
 npm install
 npm link        # makes `mnl` available globally
