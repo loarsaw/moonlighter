@@ -1,6 +1,6 @@
 {
   "name": "@rustedcompiler/moonlighter",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Switch between multiple GitHub and GitLab SSH identities without host aliases, with colored listings and an incognito (no-email) mode.",
   "keywords": [
     "ssh",
