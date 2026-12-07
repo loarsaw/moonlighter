@@ -39,12 +39,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/rustedcompiler/moonlighter.git"
+    "url": "git+https://github.com/loarsaw/moonlighter.git"
   },
   "bugs": {
-    "url": "https://github.com/rustedcompiler/moonlighter/issues"
+    "url": "https://github.com/loarsaw/moonlighter/issues"
   },
-  "homepage": "https://github.com/rustedcompiler/moonlighter#readme",
+  "homepage": "https://github.com/loarsaw/moonlighter#readme",
   "dependencies": {
     "commander": "^14.0.0",
     "inquirer": "^12.9.0"
