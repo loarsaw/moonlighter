@@ -7,10 +7,10 @@ import {
   writeSignal,
   createBranch,
   commitAll,
-  setGitIdentity,
   RESERVED_NAMES,
   PROVIDERS,
 } from "../utils/key.js";
+import { applyGitIdentity } from "../utils/settings.js";
 
 export default async function init() {
   const { alreadyInitialized } = await ensureGitRepo();
@@ -55,7 +55,7 @@ export default async function init() {
     },
   ]);
 
-  await setGitIdentity(answers.username, answers.email);
+  await applyGitIdentity(answers.username, answers.email);
 
   const { choice } = await inquirer.prompt([
     {

@@ -7,12 +7,15 @@ import {
   createBranch,
   commitAll,
   branchExists,
-  setGitIdentity,
   RESERVED_NAMES,
   PROVIDERS,
+  randomUsername,
 } from "../utils/key.js";
+import { applyGitIdentity } from "../utils/settings.js";
+import { green, dim } from "../utils/colors.js";
+import { formatName, formatEmail, formatProvider } from "../utils/format.js";
 
-export default async function addKey() {
+export default async function addKey(options = {}) {
   const { provider } = await inquirer.prompt([
     {
       type: "list",
@@ -26,11 +29,29 @@ export default async function addKey() {
   ]);
   const host = PROVIDERS[provider].host;
 
+  let incognito = Boolean(options.incognito);
+  if (!incognito) {
+    ({ incognito } = await inquirer.prompt([
+      {
+        type: "list",
+        name: "incognito",
+        message: "Identity type",
+        choices: [
+          { name: "Normal (username + email)", value: false },
+          { name: "Incognito (any username, no email)", value: true },
+        ],
+      },
+    ]));
+  }
+
   const answers = await inquirer.prompt([
     {
       type: "input",
       name: "username",
-      message: "Enter your username:",
+      message: incognito
+        ? "Enter a username (or keep the random one):"
+        : "Enter your username:",
+      default: incognito ? randomUsername() : undefined,
       validate: async (input) => {
         if (!input) return "Username is required.";
         if (RESERVED_NAMES.includes(input))
@@ -44,10 +65,12 @@ export default async function addKey() {
       type: "input",
       name: "email",
       message: "Enter your email:",
+      when: () => !incognito,
       validate: (input) =>
         /\S+@\S+\.\S+/.test(input) ? true : "Please enter a valid email.",
     },
   ]);
+  if (incognito) answers.email = "";
 
   const { choice } = await inquirer.prompt([
     {
@@ -87,11 +110,14 @@ export default async function addKey() {
   writeConfig(keyId, host);
   appendSignal(answers.username, answers.email, host);
   await commitAll(answers.username);
-  await setGitIdentity(answers.username, answers.email);
+  const sentEmail = await applyGitIdentity(answers.username, answers.email);
 
   console.log(
-    `\nAdded and switched to "${answers.username}" <${answers.email}> (${PROVIDERS[provider].label}).`
+    `\n${green("✓")} Added and switched to ${formatName(answers.username)} ${formatEmail(answers.email)} ${formatProvider(host)}`
   );
+  if (!sentEmail) {
+    console.log(dim("  Commits will carry only your username (no email)."));
+  }
   if (choice === "Create SSH Key") {
     console.log(
       `Add this key to ${PROVIDERS[provider].label}: cat ~/.ssh/${keyId}.pub — then paste it under Settings → SSH keys.`

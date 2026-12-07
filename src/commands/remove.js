@@ -8,6 +8,8 @@ import {
   commitAll,
   deleteKeyFiles,
 } from "../utils/key.js";
+import { applyGitIdentity } from "../utils/settings.js";
+import { formatIdentityRows } from "../utils/format.js";
 
 export default async function removeKey() {
   const identities = listIdentities();
@@ -21,10 +23,14 @@ export default async function removeKey() {
       type: "list",
       name: "username",
       message: "Remove which identity?",
-      choices: identities.map((i) => ({
-        name: `${i.username} <${i.email}>`,
-        value: i.username,
-      })),
+      choices: (() => {
+        const rows = formatIdentityRows(identities);
+        return identities.map((i, idx) => ({
+          name: rows[idx],
+          value: i.username,
+          short: i.username,
+        }));
+      })(),
     },
   ]);
 
@@ -45,6 +51,7 @@ export default async function removeKey() {
       return;
     }
     await checkoutBranch(fallback.username);
+    await applyGitIdentity(fallback.username, fallback.email);
     console.log(`Switched to "${fallback.username}" before removing.`);
   }
 

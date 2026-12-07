@@ -21,7 +21,47 @@ export const configPath = join(sshPath, "config");
 export const signalPath = join(sshPath, "signal");
 const gitignorePath = join(sshPath, ".gitignore");
 
-export const RESERVED_NAMES = ["root", "master", "main", "config", "signal"];
+export const RESERVED_NAMES = [
+  "root",
+  "master",
+  "main",
+  "config",
+  "signal",
+  "moonlighter.json",
+];
+
+// e.g. "quiet-otter-3f9a" — suggested name for incognito identities.
+const ADJECTIVES = [
+  "quiet",
+  "silent",
+  "hidden",
+  "shadow",
+  "misty",
+  "lunar",
+  "swift",
+  "stray",
+  "pale",
+  "night",
+];
+const NOUNS = [
+  "otter",
+  "fox",
+  "moth",
+  "raven",
+  "owl",
+  "lynx",
+  "heron",
+  "wolf",
+  "finch",
+  "hare",
+];
+export function randomUsername() {
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const suffix = Math.floor(Math.random() * 0x10000)
+    .toString(16)
+    .padStart(4, "0");
+  return `${pick(ADJECTIVES)}-${pick(NOUNS)}-${suffix}`;
+}
 
 const git = (args) => execFile("git", args, { cwd: sshPath });
 
@@ -71,9 +111,11 @@ export async function ensureGitRepo() {
 
 export async function keyGen({ username, email }) {
   // -N "" skips the passphrase prompt so this can run non-interactively.
+  // Incognito identities have no email, so the key comment falls back to the
+  // username rather than ssh-keygen's default of user@hostname.
   await execFile(
     "ssh-keygen",
-    ["-t", "ed25519", "-f", username, "-N", "", "-C", email],
+    ["-t", "ed25519", "-f", username, "-N", "", "-C", email || username],
     { cwd: sshPath }
   );
 }
@@ -181,16 +223,29 @@ export async function deleteBranch(username) {
 }
 
 // Only commit config — never signal
+// Uses a fixed author so these internal commits never depend on (or fail
+// because of) the user's global git identity.
 export async function commitAll(message) {
   await git(["add", "config"]);
-  await git(["commit", "-m", message, "--allow-empty"]);
+  await git([
+    "-c",
+    "user.name=moonlighter",
+    "-c",
+    "user.email=moonlighter@localhost",
+    "commit",
+    "-m",
+    message,
+    "--allow-empty",
+  ]);
 }
 
 // --- git identity (global user.name / user.email) ---------------------------
 
+// An empty email is written explicitly (rather than unset) so git records
+// "name <>" instead of auto-detecting user@hostname.
 export async function setGitIdentity(name, email) {
   await execFile("git", ["config", "--global", "user.name", name]);
-  await execFile("git", ["config", "--global", "user.email", email]);
+  await execFile("git", ["config", "--global", "user.email", email || ""]);
 }
 
 // --- connection check --------------------------------------------------------

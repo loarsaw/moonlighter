@@ -1,6 +1,21 @@
 {
   "name": "@rustedcompiler/moonlighter",
   "version": "1.0.0",
+  "description": "Switch between multiple GitHub and GitLab SSH identities without host aliases, with colored listings and an incognito (no-email) mode.",
+  "keywords": [
+    "ssh",
+    "ssh-key",
+    "github",
+    "gitlab",
+    "git",
+    "identity",
+    "multiple-accounts",
+    "account-switcher",
+    "privacy",
+    "cli"
+  ],
+  "author": "loarsaw",
+  "license": "ISC",
   "type": "module",
   "bin": {
     "mnl": "bin/cli.js"
@@ -9,29 +24,19 @@
     "bin",
     "src",
     "README.md",
-    "LICENSE"
+    "License"
   ],
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "prepublishOnly": "npm run format:check"
   },
-  "keywords": [
-    "ssh",
-    "github",
-    "gitlab",
-    "git",
-    "identity",
-    "cli"
-  ],
-  "author": "loarsaw",
-  "license": "ISC",
-  "description": "Switch between multiple GitHub and GitLab SSH identities without host aliases or extra config on clone.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/rustedcompiler/moonlighter.git"

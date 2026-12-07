@@ -20,7 +20,27 @@ mnl add       # register another GitHub or GitLab account
 mnl switch    # pick which identity is active
 mnl list      # show saved identities (marks the active one)
 mnl remove    # delete a saved identity
+mnl settings  # choose whether commits include your email
 ```
+
+### Incognito identities
+
+`mnl add` asks whether the identity is **Normal** or **Incognito**
+(`mnl add --incognito` skips the question). An incognito identity has a
+username of your choice — a random one such as `quiet-otter-3f9a` is suggested
+— and no email. Commits made with it are recorded as `name <>`.
+
+### Hiding your email
+
+`mnl settings` (or `mnl settings --hide-email` / `--show-email`) controls
+whether commits include your email. With email hidden, every identity sets only
+`user.name`; `user.email` is set to empty. The change applies to the active
+identity immediately and to every later switch. Settings are stored in
+`~/.ssh/moonlighter.json`.
+
+Commits without an email can be pushed, but GitHub and GitLab won't link them
+to your account (no avatar or contribution credit). To stay private but keep
+that link, use your provider's no-reply address as a normal identity's email.
 
 ## Setup
 
